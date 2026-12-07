@@ -68,6 +68,13 @@ The checked-in `datasets/retrieval_eval.jsonl` contains a small, hand-labeled ex
 - Model output and citations must be validated by an application before being treated as trusted facts.
 - OpenAI API usage may incur charges; check the model and embedding pricing for your account.
 
+## Further reading
+
+- [RAG architecture](docs/rag-baseline.md)
+- [Retrieval evaluation](docs/retrieval-evaluation.md)
+- [Provider integration](docs/provider-integration.md)
+- [Agent safety](docs/agent-safety.md)
+
 ## References
 
 - [OpenAI Responses API](https://developers.openai.com/api/reference/python/resources/responses/methods/create)
