@@ -1,7 +1,7 @@
 """Deterministic evaluation primitives that do not require a model provider."""
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Callable, Iterable
 
 
 @dataclass(frozen=True, slots=True)
