@@ -2,8 +2,13 @@
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
-from .retrieval import SearchHit
+from .retrieval import Chunk
+
+
+class RetrievalHit(Protocol):
+    chunk: Chunk
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,7 +35,7 @@ class RetrievalEvaluation:
 
 def evaluate_retrieval(
     cases: Iterable[RetrievalCase],
-    retrieve: Callable[[str, int], Sequence[SearchHit]],
+    retrieve: Callable[[str, int], Sequence[RetrievalHit]],
     k: int = 5,
 ) -> RetrievalEvaluation:
     """Calculate macro Recall@k and MRR using document IDs as relevance labels."""
