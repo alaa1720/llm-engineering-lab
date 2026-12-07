@@ -1,7 +1,7 @@
 """A transparent, dependency-free baseline retrieval pipeline."""
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
