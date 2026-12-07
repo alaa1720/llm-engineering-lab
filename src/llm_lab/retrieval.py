@@ -39,6 +39,8 @@ def chunk_documents(
             text = " ".join(words[start : start + chunk_size])
             if text:
                 chunks.append(Chunk(document.document_id, index, text, document.source))
+            if start + chunk_size >= len(words):
+                break
     return chunks
 
 
