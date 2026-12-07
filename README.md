@@ -49,14 +49,14 @@ No credentials are needed to run the unit tests or the lexical retrieval benchma
 
 ## Retrieval evaluation
 
-The checked-in `datasets/retrieval_eval.jsonl` contains a small, hand-labeled example set. Run `python scripts/evaluate_retrieval.py` to calculate Recall@3 and MRR for the lexical baseline. Use a representative, reviewed dataset before drawing conclusions about production retrieval quality.
+The checked-in `datasets/retrieval_eval.jsonl` contains a small, hand-labeled example set. Run `python scripts/evaluate_retrieval.py` to calculate Recall@3 and MRR for the lexical baseline. Run `python scripts/evaluate_semantic_retrieval.py` with the optional provider configured to measure the embedding-backed index against the same labels. That command makes API calls and may incur charges. Use a representative, reviewed dataset before drawing conclusions about production retrieval quality.
 
 ## Architecture
 
 - `providers.py`: optional OpenAI SDK adapter; API calls are behind a small provider class
 - `retrieval.py`: deterministic chunking and lexical baseline
 - `vector_search.py`: embedding-backed cosine similarity index
-- `retrieval_evaluation.py`: offline Recall@k and MRR metrics
+- `retrieval_evaluation.py`: Recall@k and MRR metrics for lexical or vector results
 - `agents.py`: bounded tool-loop primitive
 - `examples/ask_knowledge_base.py`: end-to-end semantic retrieval and grounded answer demo
 
