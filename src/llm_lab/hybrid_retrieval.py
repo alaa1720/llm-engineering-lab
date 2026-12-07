@@ -16,18 +16,33 @@ class HybridHit:
     rerank_score: float
 
 
-def reciprocal_rank_fusion(ranked_lists: Sequence[Sequence[object]], *, k: int = 60) -> list[tuple[Chunk, float]]:
-    """Fuse ranked SearchHit/VectorHit lists without assuming comparable raw scores."""
+def _chunk_from_hit(hit: object) -> Chunk:
+    """Accept standard hit objects and (chunk, score) tuples from vector stores."""
+    if isinstance(hit, tuple) and len(hit) == 2 and isinstance(hit[0], Chunk):
+        return hit[0]
+    chunk = getattr(hit, "chunk", None)
+    if not isinstance(chunk, Chunk):
+        raise TypeError("Retrieval results must contain a Chunk")
+    return chunk
+
+
+def reciprocal_rank_fusion(
+    ranked_lists: Sequence[Sequence[object]], *, k: int = 60
+) -> list[tuple[Chunk, float]]:
+    """Fuse ranked results without assuming lexical and vector scores are comparable."""
     if k <= 0:
         raise ValueError("k must be positive")
     scores: dict[tuple[str, int], tuple[Chunk, float]] = {}
     for ranked in ranked_lists:
         for rank, hit in enumerate(ranked, start=1):
-            chunk = hit.chunk
+            chunk = _chunk_from_hit(hit)
             key = (chunk.document_id, chunk.chunk_index)
             previous = scores.get(key, (chunk, 0.0))
             scores[key] = (chunk, previous[1] + 1.0 / (k + rank))
-    return sorted(scores.values(), key=lambda row: (-row[1], row[0].document_id, row[0].chunk_index))
+    return sorted(
+        scores.values(),
+        key=lambda row: (-row[1], row[0].document_id, row[0].chunk_index),
+    )
 
 
 def lexical_rerank(query: str, chunks: Sequence[Chunk]) -> list[tuple[Chunk, float]]:
@@ -37,11 +52,20 @@ def lexical_rerank(query: str, chunks: Sequence[Chunk]) -> list[tuple[Chunk, flo
     for chunk in chunks:
         words = set(chunk.text.casefold().split())
         ranked.append((chunk, len(terms & words) / max(len(terms), 1)))
-    return sorted(ranked, key=lambda row: (-row[1], row[0].document_id, row[0].chunk_index))
+    return sorted(
+        ranked, key=lambda row: (-row[1], row[0].document_id, row[0].chunk_index)
+    )
 
 
-def hybrid_search(chunks: Sequence[Chunk], query: str, vector_index: InMemoryVectorIndex,
-                  embedder: Embedder, *, limit: int = 5, candidate_limit: int = 20) -> list[HybridHit]:
+def hybrid_search(
+    chunks: Sequence[Chunk],
+    query: str,
+    vector_index: InMemoryVectorIndex,
+    embedder: Embedder,
+    *,
+    limit: int = 5,
+    candidate_limit: int = 20,
+) -> list[HybridHit]:
     """Combine lexical and dense candidates, fuse ranks, then rerank the shortlist."""
     if limit <= 0 or candidate_limit <= 0:
         raise ValueError("limit and candidate_limit must be positive")
@@ -50,6 +74,24 @@ def hybrid_search(chunks: Sequence[Chunk], query: str, vector_index: InMemoryVec
     fused = reciprocal_rank_fusion([lexical_hits, dense_hits])[:candidate_limit]
     if not fused:
         return []
-    scores = {(c.document_id, c.chunk_index): s for c, s in lexical_rerank(query, [r[0] for r in fused])}
-    ordered = sorted(fused, key=lambda row: (-scores.get((row[0].document_id, row[0].chunk_index), 0.0), -row[1], row[0].document_id, row[0].chunk_index))
-    return [HybridHit(c, score, scores.get((c.document_id, c.chunk_index), 0.0)) for c, score in ordered[:limit]]
+    rerank_scores = {
+        (chunk.document_id, chunk.chunk_index): score
+        for chunk, score in lexical_rerank(query, [row[0] for row in fused])
+    }
+    ordered = sorted(
+        fused,
+        key=lambda row: (
+            -rerank_scores.get((row[0].document_id, row[0].chunk_index), 0.0),
+            -row[1],
+            row[0].document_id,
+            row[0].chunk_index,
+        ),
+    )
+    return [
+        HybridHit(
+            chunk,
+            score,
+            rerank_scores.get((chunk.document_id, chunk.chunk_index), 0.0),
+        )
+        for chunk, score in ordered[:limit]
+    ]
