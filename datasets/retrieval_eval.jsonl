@@ -1,0 +1,4 @@
+{"query_id":"q1","query":"How do we publish domain events reliably when database writes and message publishing must stay consistent?","relevant_document_ids":["outbox"]}
+{"query_id":"q2","query":"What pattern stops calling an unhealthy downstream service repeatedly?","relevant_document_ids":["circuit-breaker"]}
+{"query_id":"q3","query":"How do consumers prevent duplicate processing of the same message?","relevant_document_ids":["idempotency"]}
+{"query_id":"q4","query":"What is the difference between a queue retry and idempotent business processing?","relevant_document_ids":["idempotency","outbox"]}
