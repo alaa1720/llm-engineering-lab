@@ -29,6 +29,14 @@ The implementation reports per-query metrics as well as macro averages.
 python scripts/evaluate_retrieval.py
 ```
 
+With `OPENAI_API_KEY` and `OPENAI_MODEL` configured and the optional SDK installed, run the embedding-backed benchmark too:
+
+```bash
+python scripts/evaluate_semantic_retrieval.py
+```
+
+The semantic benchmark makes embedding API calls and may incur charges. Both scripts use the same relevance labels; the semantic benchmark indexes `datasets/sample_knowledge_base.jsonl`.
+
 This command evaluates the dependency-free lexical baseline. For semantic retrieval, use the same labeled cases with an `InMemoryVectorIndex` and an embedding provider.
 
 ## Limitations
