@@ -7,7 +7,8 @@ venv/
 .env
 .env.*
 !.env.example
+.qdrant/
 dist/
 build/
 *.egg-info/
-*.db
+*.db/
