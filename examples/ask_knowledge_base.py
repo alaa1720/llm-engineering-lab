@@ -1,7 +1,5 @@
 """Run a small end-to-end embedding + retrieval + grounded-answer demo."""
 
-from __future__ import annotations
-
 import argparse
 
 from llm_lab.providers import OpenAIProvider
