@@ -29,7 +29,7 @@ class InMemoryVectorIndex:
     vectors: tuple[tuple[float, ...], ...]
 
     @classmethod
-    def build(cls, chunks: Sequence[Chunk], embedder: Embedder) -> "InMemoryVectorIndex":
+    def build(cls, chunks: Sequence[Chunk], embedder: Embedder) -> InMemoryVectorIndex:
         if not chunks:
             return cls((), ())
         vectors = embedder.embed([chunk.text for chunk in chunks])
