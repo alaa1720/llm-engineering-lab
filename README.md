@@ -1,15 +1,15 @@
 # LLM Engineering Lab
 
-A hands-on engineering portfolio for building reliable LLM applications: prompt design, structured outputs, retrieval-augmented generation (RAG), evaluation, and tool-using agents.
+A hands-on engineering portfolio for reliable LLM applications: prompt contracts, deterministic evaluation, retrieval, and bounded tool use.
 
 ## Roadmap
 
 - [x] Establish project scope and engineering principles
-- [ ] Prompt engineering patterns with runnable examples
-- [ ] Deterministic evaluation harness and regression tests
-- [ ] Retrieval pipeline with chunking, ranking, and citations
-- [ ] Tool-calling agent with bounded execution
-- [ ] API integration, observability, and deployment
+- [ ] Prompt engineering patterns and structured-output validation
+- [x] Deterministic evaluation harness and regression tests
+- [x] Retrieval pipeline with chunking, ranking, and source metadata
+- [x] Tool-using agent loop with allowlisting and execution budget
+- [ ] Provider/API integration, observability, and deployment
 
 ## Principles
 
@@ -21,16 +21,21 @@ A hands-on engineering portfolio for building reliable LLM applications: prompt 
 
 ## Repository layout
 
-```
-src/llm_lab/       reusable application code
-tests/             automated tests
-examples/          runnable examples
-docs/              design notes and experiments
-```
+- src/llm_lab/ — reusable application code
+- tests/ — automated tests
+- docs/ — design notes and experiments
 
 ## Getting started
 
-Python 3.11+ is recommended. Install development dependencies with `python -m pip install -e ".[dev]"` once the package scaffold is added.
+Python 3.11+ is recommended.
+
+```bash
+python -m pip install -e ".[dev]"
+ruff check .
+pytest
+```
+
+The retrieval baseline is lexical, not semantic. See docs/rag-baseline.md before using it as a production RAG solution. See docs/agent-safety.md for the tool-loop security boundaries.
 
 ## License
 
